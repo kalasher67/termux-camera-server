@@ -825,6 +825,9 @@ function cameraErrorMessage(err) {
         return 'Камера не ответила за 15 секунд (занята другим приложением?)';
     }
     const detail = (err && (err.stderr || err.message)) || 'неизвестная ошибка';
+    if (/disabled by policy|CAMERA_DISABLED/i.test(detail)) {
+        return 'Камера заблокирована системой (экран выключен/заблокирован или Termux не открыт после перезагрузки). Включите «Не выключать экран» и откройте Termux.';
+    }
     return 'Камера недоступна: ' + detail;
 }
 
@@ -958,7 +961,7 @@ async function capture(cameraId, sendToTg) {
         if (!fs.existsSync(filePath) || fs.statSync(filePath).size === 0) {
             try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (_) { /* ignore */ }
             const suffix = firstError ? ' (' + cameraErrorMessage(firstError) + ')' : '';
-            throw new Error('Камера не создала снимок. Проверьте разрешение камеры у Termux:API' + suffix);
+            throw new Error('Камера не создала снимок (0 байт). Проверьте разрешение камеры у Termux:API, что экран включён/разблокирован и Termux открыт после перезагрузки (Android блокирует камеру в фоне)' + suffix);
         }
 
         return handlePhoto(filePath, filename, sendToTg);
@@ -1025,7 +1028,7 @@ function captureLiveFrame(cameraId) {
                 }
             }
             if (!fs.existsSync(tmp) || fs.statSync(tmp).size === 0) {
-                throw new Error('Камера не создала кадр для Live');
+                throw new Error('Камера не создала кадр для Live (экран выключен или Termux не открыт после перезагрузки)');
             }
             return fs.readFileSync(tmp);
         } finally {

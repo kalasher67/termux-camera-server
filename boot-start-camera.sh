@@ -21,6 +21,8 @@ sleep 20
 mkdir -p "$HOME/my-server"
 {
   echo "=== boot $(date) ==="
+  # Открыть Termux: приложение становится foreground, и Android/MIUI разрешает камере работать
+  am start -n com.termux/.app.TermuxActivity 2>&1 || true
   bash "$HOME/my-server/run-camera.sh"
   echo "=== done rc=$? $(date) ==="
 } >> "$HOME/my-server/boot.log" 2>&1
