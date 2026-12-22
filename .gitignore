@@ -1,0 +1,20 @@
+# Локальные секреты и данные (не публиковать в GitHub!)
+config.json
+config.json.tmp
+server.log
+server.pid
+photos/
+*.jpg
+*.jpeg
+*.png
+
+# Зависимости (проекту они не нужны)
+node_modules/
+
+# APK-файлы (для GitHub Releases / установочного комплекта)
+apk/
+*.apk
+
+# Системный мусор
+.DS_Store
+Thumbs.db

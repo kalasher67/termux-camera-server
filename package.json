@@ -1,0 +1,13 @@
+{
+  "name": "termux-camera-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Камера наблюдения + Telegram для Termux (без зависимостей)",
+  "main": "camera-server.js",
+  "scripts": {
+    "start": "node camera-server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
