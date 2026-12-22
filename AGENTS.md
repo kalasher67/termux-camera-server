@@ -18,7 +18,8 @@
 - `run-camera.sh` — главный установщик/запускатель для Termux.
 - `stop-server.sh`, `get-ip.sh`, `autostart.sh`, `keep-screen-on.sh` и др. — вспомогательные скрипты.
 - `README.md`, `ФИНАЛЬНАЯ-ИНСТРУКЦИЯ.md` — документация для человека.
-- `apk/termux.apk`, `apk/termux-api.apk` — совместимые APK (есть в `install-kit`; в GitHub-архиве их нет).
+- `apk/termux.apk`, `apk/termux-api.apk`, `apk/termux-boot.apk` — совместимые APK (есть в `install-kit`; в GitHub-архиве их нет).
+- `boot-start-camera.sh` — шаблон скрипта для Termux:Boot.
 - `AGENTS.md` — этот файл.
 
 Если папки `apk/` нет, попроси пользователя скачать **совместимую пару** Termux + Termux:API
@@ -293,6 +294,29 @@ adb -s <ADB_SERIAL> shell appops set com.termux.api RUN_IN_BACKGROUND allow
 ```bash
 echo 'bash ~/my-server/autostart.sh 2>/dev/null' >> ~/.bashrc
 ```
+
+- Автозапуск при **включении телефона** — через addon **Termux:Boot**:
+  1. Установить `apk/termux-boot.apk` (та же debug-подпись, что у Termux/Termux:API),
+     один раз открыть приложение Termux:Boot (обязательно для boot-receiver).
+  2. Скопировать готовый скрипт:
+     ```bash
+     mkdir -p ~/.termux/boot
+     cp ~/my-server/boot-start-camera.sh ~/.termux/boot/start-camera.sh
+     chmod 700 ~/.termux/boot/start-camera.sh
+     ```
+  3. Разрешить Termux:Boot автозапуск и работу в фоне. Через ADB:
+     ```bash
+     adb -s <ADB_SERIAL> shell cmd deviceidle whitelist +com.termux.boot
+     adb -s <ADB_SERIAL> shell appops set com.termux.boot RUN_IN_BACKGROUND allow
+     adb -s <ADB_SERIAL> shell appops set com.termux.boot RUN_ANY_IN_BACKGROUND allow
+     adb -s <ADB_SERIAL> shell am start -n com.termux.boot/.BootActivity
+     ```
+  4. Перезагрузить телефон и проверить: через ~20 секунд после `sys.boot_completed=1`
+     должен появиться один процесс `node camera-server.js`, а в `~/my-server/boot.log` —
+     строка `Сервер запущен`.
+  - На MIUI установка APK через ADB может быть заблокирована (`INSTALL_FAILED_USER_RESTRICTED`) —
+    попроси пользователя установить `termux-boot.apk` вручную из файлового менеджера.
+  - В `boot-start-camera.sh` `termux-wake-lock` вызывается до `sleep 20`, чтобы телефон не уснул.
 
 - `termux-wake-lock` держит процесс, но не экран. Чтобы экран не гас — открыть интерфейс
   и нажать **🔆 Не гасить экран** (Screen Wake Lock, лучше на `http://localhost:3000`).

@@ -148,6 +148,26 @@ bash ~/my-server/stop-server.sh         # остановить
 tail -f ~/my-server/server.log          # смотреть лог
 ```
 
+### Автозапуск при включении телефона (Termux:Boot)
+
+Сам Termux не умеет стартовать при загрузке Android — для этого нужен официальный addon
+**Termux:Boot** (`apk/termux-boot.apk` в install-kit / GitHub Releases).
+
+1. Установи `termux-boot.apk` (подпись совместима с Termux и Termux:API) и **один раз открой**
+   приложение Termux:Boot (это обязательно, иначе Android не разрешит ему boot-receiver).
+2. Скопируй готовый скрипт в `~/.termux/boot/`:
+
+```bash
+mkdir -p ~/.termux/boot
+cp ~/my-server/boot-start-camera.sh ~/.termux/boot/start-camera.sh
+chmod 700 ~/.termux/boot/start-camera.sh
+```
+
+3. Разреши Termux:Boot автозапуск и работу в фоне (Настройки → Приложения → Termux:Boot →
+   Батарея → Без ограничений; Автозапуск → разрешить).
+4. Перезагрузи телефон. Скрипт через 20 секунд после загрузки сам запустит `run-camera.sh`;
+   лог загрузки — `~/my-server/boot.log`.
+
 ### Автозапуск при открытии Termux
 
 ```bash
@@ -305,6 +325,7 @@ curl -u admin:ПАРОЛЬ -o stream.mjpg http://localhost:3000/api/stream
 | `stop-server.sh` | Остановить сервер |
 | `get-ip.sh` | Показать адрес сервера в Wi-Fi |
 | `autostart.sh` | Автозапуск при открытии Termux |
+| `boot-start-camera.sh` | Шаблон скрипта для Termux:Boot (автозапуск при включении телефона) |
 | `keep-screen-on.sh` | Wake Lock вручную |
 | `setup-server.sh` | Установка зависимостей и запуск |
 | `start-server.sh` | Запуск сервера в текущем окне |

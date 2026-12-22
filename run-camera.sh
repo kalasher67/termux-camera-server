@@ -74,7 +74,7 @@ fi
 
 # 3. Копируем файлы приложения в ~/my-server
 mkdir -p "$APP_DIR" || exit 1
-for f in camera-server.js index.html app.js package.json get-ip.sh stop-server.sh autostart.sh keep-screen-on.sh; do
+for f in camera-server.js index.html app.js package.json get-ip.sh stop-server.sh autostart.sh keep-screen-on.sh boot-start-camera.sh; do
     if [ -f "$SCRIPT_DIR/$f" ]; then
         if [ "$SCRIPT_DIR" != "$APP_DIR" ]; then
             cp -f "$SCRIPT_DIR/$f" "$APP_DIR/$f" || { echo "❌ Не удалось скопировать $f"; exit 1; }
@@ -85,6 +85,16 @@ for f in camera-server.js index.html app.js package.json get-ip.sh stop-server.s
     fi
 done
 echo "📁 Файлы готовы: $APP_DIR"
+
+# 3b. Автозапуск через Termux:Boot (если addon установлен)
+if command -v pm >/dev/null 2>&1 && pm list packages 2>/dev/null | grep -q "package:com.termux.boot"; then
+    if [ -f "$APP_DIR/boot-start-camera.sh" ] && [ ! -f "$HOME/.termux/boot/start-camera.sh" ]; then
+        mkdir -p "$HOME/.termux/boot"
+        cp -f "$APP_DIR/boot-start-camera.sh" "$HOME/.termux/boot/start-camera.sh"
+        chmod 700 "$HOME/.termux/boot/start-camera.sh"
+        echo "🔁 Автозапуск Termux:Boot настроен"
+    fi
+fi
 
 # 4. Останавливаем старый экземпляр
 stop_server
