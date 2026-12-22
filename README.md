@@ -7,6 +7,75 @@
 
 ---
 
+## 🇬🇧 English Overview
+
+**Termux Camera + Telegram** turns an old Android phone into a self-hosted LAN security camera.
+It runs entirely inside Termux with plain Node.js and has **zero npm dependencies**.
+
+### Features
+
+- 📹 **Live online view** — MJPEG stream in the browser (`/api/stream`), refreshed roughly every
+  2 seconds (limited by `termux-camera-photo` on the phone).
+- 📷 **Front / back camera switch** — select the active camera in the web UI or from Telegram;
+  the choice is saved in `config.json`.
+- 🖼️ **Snapshots and gallery** — one-tap capture, newest-first gallery, automatic cleanup
+  (up to 200 photos by default).
+- 🕵️ **Motion detection** — lightweight JPEG-size heuristic with an adjustable threshold;
+  motion photos can be sent to Telegram automatically.
+- 🤖 **Telegram bot** — incoming commands and inline buttons: start/stop Live, take a photo,
+  switch cameras, show status. Bot only accepts commands from the configured Chat ID.
+- 🔐 **Password protection** — the entire web UI, photos, MJPEG stream and `/api/*` endpoints
+  are protected with HTTP Basic Auth. First-run credentials: **`admin` / `admin`**.
+  The password can be changed in the UI.
+- 🔋 **Background reliability** — Termux wake lock, autostart helper for Termux, and a
+  `termux-wake-lock` integration; a mobile-friendly dark UI with an optional Screen Wake Lock button.
+- 🧩 **Zero npm dependencies** — only Node.js built-in modules (`http`, `https`, `fs`, `os`,
+  `crypto`, `child_process`).
+
+### Requirements
+
+1. **Termux** and **Termux:API** installed from the **same source** (both from F-Droid/GitHub
+   Releases, or the compatible APKs attached to the GitHub Releases page).
+   Termux from Google Play is **not compatible** with GitHub/F-Droid Termux:API builds.
+2. Camera permission granted to **Termux:API**.
+3. Battery optimization disabled for Termux (and Termux:API), especially on Xiaomi/MIUI.
+4. Internet access on the phone for `pkg install` (Node.js is installed by the setup script).
+
+### Quick install
+
+```bash
+termux-setup-storage
+bash /sdcard/termux-server/run-camera.sh
+```
+
+The script installs `nodejs-lts`, `termux-api` and `procps` if needed, copies the app to
+`~/my-server`, enables the Termux wake lock and starts the server in the background.
+
+Open **http://localhost:3000** on the phone, or **`http://<PHONE_IP>:3000`** from another device
+on the same Wi-Fi network. Log in with **`admin` / `admin`** and change the password in the
+**🔐 Сменить пароль** panel.
+
+### Telegram bot
+
+1. Create a bot with **@BotFather** and copy the Bot Token.
+2. Get your numeric Chat ID from **@userinfobot**.
+3. Open your bot in Telegram and press **Start**.
+4. In the web UI open **🤖 Telegram**, paste Token and Chat ID, save and test.
+
+Bot commands: `/start` (start Live), `/stop`, `/photo`, `/back`, `/front`, `/status`, `/menu`, `/help`.
+The bot also provides inline buttons for all of these actions.
+
+### Security notes
+
+- Default login is `admin` / `admin` — change it immediately after the first login.
+- HTTP Basic Auth does not encrypt traffic: use the app only on a trusted local network and
+  never expose port `3000` to the public internet (use a VPN/SSH tunnel for remote access).
+- Secrets (`botToken`, `chatId`, `webPassword`) live only in `~/my-server/config.json`
+  with mode `0600`; this file is ignored by git and never committed.
+- For AI agents installing the project on another phone, use **`AGENTS.md`** in the repository root.
+
+---
+
 ## ✅ Требования
 
 1. **Termux** и **Termux:API** — обязательно из **одного источника**:
